@@ -2,6 +2,19 @@
 
 This guide walks you through installing the RAG Evaluation Toolkit, preparing your first dataset, and running your first evaluation.
 
+## ArkTS-CodeSearch BM25 baseline
+
+Download the [frozen repository-split test parquet](https://huggingface.co/datasets/hreyulog/arkts-code-docstring-pro/resolve/e072b24501f56c9882dd6184accc78b97e4f4cd9/repo_split_balanced/test-00000-of-00001.parquet) and run the following from the repository root with Python 3.13. The [BM25 script](evaluate_bm25_jieba.py) uses the [shared ranking and metrics code](retrieval_evaluator.py).
+
+```bash
+python -m pip install -r requirements-bm25.txt
+python evaluate_bm25_jieba.py --test-parquet test-00000-of-00001.parquet --output bm25_repo.json
+```
+
+Each docstring is a query against all 3,116 untruncated test functions. Both queries and functions use jieba 0.42.1 with its default dictionary, precise mode and HMM enabled. Tokens are stripped and lowercased, empty tokens are dropped, and punctuation is retained. The index uses `rank-bm25` 0.2.2 `BM25Okapi` with `k1=1.5`, `b=0.75` and `epsilon=0.25`.
+
+Candidates are ranked by descending score. Equal scores are ordered by ascending zero-based row position in the frozen test file, regardless of which candidate is the target. A rebuild matched the archived rank for every query and gave MRR@5 **0.2280** and Recall@5 **0.3212**.
+
 ## Dataset processing 
 https://github.com/hreyulog/arkts-codesearch
 
